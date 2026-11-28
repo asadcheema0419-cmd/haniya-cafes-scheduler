@@ -7,7 +7,7 @@ from database import get_connection, init_db
 
 app = Flask(__name__)
 CORS(app)
-app.config["DATABASE"] = None  # None ka matlab asli cafe.db
+app.config["DATABASE"] = None  
 
 
 def db():
@@ -20,9 +20,86 @@ def get_staff():
     rows = conn.execute("SELECT * FROM staff").fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
+ # Staff CURD
+def validate_staff(data):
+    name = (data.get("name") or "").strip()
+    phone = (data.get("phone") or "").strip()
+    role = (data.get("role") or "").strip()
+    if not name:
+        return "Name cannot be empty"
+    if not (phone.isdigit() and len(phone) == 11):
+        return "Phone must be exactly 11 digits"
+    if not role:
+        return "Role cannot be empty"
+    return None
 
 
-# ---- Agle phases ka naya code is line se UPAR paste karna ----
+@app.route("/staff", methods=["POST"])
+def add_staff():
+    data = request.get_json() or {}
+    error = validate_staff(data)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = db()
+    cur = conn.execute(
+        "INSERT INTO staff (name, phone, role) VALUES (?, ?, ?)",
+        (data["name"].strip(), data["phone"].strip(), data["role"].strip()),
+    )
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"id": new_id, "message": "Staff member added"}), 201
+
+
+@app.route("/staff/<int:staff_id>", methods=["GET"])
+def get_one_staff(staff_id):
+    conn = db()
+    row = conn.execute("SELECT * FROM staff WHERE id = ?", (staff_id,)).fetchone()
+    conn.close()
+    if row is None:
+        return jsonify({"error": "Staff member not found"}), 404
+    return jsonify(dict(row))
+
+
+@app.route("/staff/<int:staff_id>", methods=["PUT"])
+def update_staff(staff_id):
+    data = request.get_json() or {}
+    error = validate_staff(data)
+    if error:
+        return jsonify({"error": error}), 400
+    status = data.get("status", "Active")
+    if status not in ("Active", "Inactive"):
+        return jsonify({"error": "Status must be Active or Inactive"}), 400
+    conn = db()
+    cur = conn.execute(
+        "UPDATE staff SET name=?, phone=?, role=?, status=? WHERE id=?",
+        (data["name"].strip(), data["phone"].strip(), data["role"].strip(), status, staff_id),
+    )
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        return jsonify({"error": "Staff member not found"}), 404
+    return jsonify({"message": "Staff member updated"})
+
+
+@app.route("/staff/<int:staff_id>", methods=["DELETE"])
+def delete_staff(staff_id):
+    conn = db()
+    count = conn.execute(
+        "SELECT COUNT(*) FROM shifts WHERE staff_id = ?", (staff_id,)
+    ).fetchone()[0]
+    if count > 0:
+        conn.close()
+        return jsonify({"error": "Remove this staff member's shifts first"}), 400
+    cur = conn.execute("DELETE FROM staff WHERE id = ?", (staff_id,))
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        return jsonify({"error": "Staff member not found"}), 404
+    return jsonify({"message": "Staff member deleted"})
+
 
 if __name__ == "__main__":
     init_db()

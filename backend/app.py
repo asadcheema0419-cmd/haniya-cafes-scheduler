@@ -20,6 +20,51 @@ def get_staff():
     rows = conn.execute("SELECT * FROM staff").fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
+    #Shift Get and Post
+def validate_shift(data, exclude_id=None):
+    try:
+        staff_id = int(data.get("staff_id"))
+        datetime.strptime(data.get("shift_date"), "%Y-%m-%d")
+        start = datetime.strptime(data.get("start_time"), "%H:%M")
+        end = datetime.strptime(data.get("end_time"), "%H:%M")
+    except (TypeError, ValueError):
+        return "Staff, date (YYYY-MM-DD) and time (HH:MM) must be valid"
+    conn = db()
+    staff = conn.execute("SELECT * FROM staff WHERE id = ?", (staff_id,)).fetchone()
+    conn.close()
+    if staff is None:
+        return "This staff member does not exist"
+    
+    return None
+
+
+@app.route("/shifts", methods=["GET"])
+def get_shifts():
+    conn = db()
+    rows = conn.execute(
+        """SELECT shifts.*, staff.name AS staff_name
+           FROM shifts JOIN staff ON shifts.staff_id = staff.id"""
+    ).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/shifts", methods=["POST"])
+def add_shift():
+    data = request.get_json() or {}
+    error = validate_shift(data)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = db()
+    cur = conn.execute(
+        "INSERT INTO shifts (staff_id, shift_date, start_time, end_time) VALUES (?, ?, ?, ?)",
+        (int(data["staff_id"]), data["shift_date"], data["start_time"], data["end_time"]),
+    )
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"id": new_id, "message": "Shift scheduled"}), 201
+
  # Staff CURD
 def validate_staff(data):
     name = (data.get("name") or "").strip()

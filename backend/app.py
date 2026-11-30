@@ -34,6 +34,22 @@ def validate_shift(data, exclude_id=None):
     conn.close()
     if staff is None:
         return "This staff member does not exist"
+
+        if end <= start:
+        return "End time must be after start time"
+    if staff["status"] != "Active":
+        return "Inactive staff cannot be given a shift"
+    conn = db()
+    clash = conn.execute(
+        """SELECT id FROM shifts
+           WHERE staff_id = ? AND shift_date = ? AND id != ?
+           AND start_time < ? AND end_time > ?""",
+        (staff_id, data["shift_date"], exclude_id or 0, data["end_time"], data["start_time"]),
+    ).fetchone()
+    conn.close()
+    if clash:
+        return "This staff member already has a shift at this time"
+
     
     return None
 

@@ -20,6 +20,36 @@ def get_staff():
     rows = conn.execute("SELECT * FROM staff").fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
+@app.route("/shifts/<int:shift_id>", methods=["PUT"])
+def update_shift(shift_id):
+    data = request.get_json() or {}
+    error = validate_shift(data, exclude_id=shift_id)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = db()
+    cur = conn.execute(
+        "UPDATE shifts SET staff_id=?, shift_date=?, start_time=?, end_time=? WHERE id=?",
+        (int(data["staff_id"]), data["shift_date"], data["start_time"], data["end_time"], shift_id),
+    )
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        return jsonify({"error": "Shift not found"}), 404
+    return jsonify({"message": "Shift updated"})
+
+
+@app.route("/shifts/<int:shift_id>", methods=["DELETE"])
+def delete_shift(shift_id):
+    conn = db()
+    cur = conn.execute("DELETE FROM shifts WHERE id = ?", (shift_id,))
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        return jsonify({"error": "Shift not found"}), 404
+    return jsonify({"message": "Shift deleted"})
+
     #Shift Get and Post
 def validate_shift(data, exclude_id=None):
     try:

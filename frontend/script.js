@@ -46,3 +46,5 @@ document.getElementById("staff-form").addEventListener("submit", async (event) =
   }
 });
 
+loadStaff();
+

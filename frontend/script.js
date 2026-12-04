@@ -14,37 +14,45 @@ async function loadStaff() {
   const body = document.querySelector("#staff-table tbody");
   body.innerHTML = "";
   staff.forEach(s => {
-    body.innerHTML += `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.phone}</td><td>${s.role}</td><td>${s.status}</td><td></td></tr>`;
+    body.innerHTML += `<tr>
+      <td>${s.id}</td><td>${s.name}</td><td>${s.phone}</td><td>${s.role}</td><td>${s.status}</td>
+      <td>
+        <button onclick="editStaff(${s.id})">Edit</button>
+        <button onclick="toggleStatus(${s.id})">${s.status === "Active" ? "Make Inactive" : "Make Active"}</button>
+        <button onclick="deleteStaff(${s.id})">Delete</button>
+      </td></tr>`;
   });
 }
 
-document.getElementById("staff-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const id = document.getElementById("staff-id").value;
-  const data = {
-    name: document.getElementById("staff-name").value,
-    phone: document.getElementById("staff-phone").value,
-    role: document.getElementById("staff-role").value,
-  };
-  if (id) data.status = editingStatus;
+async function editStaff(id) {
+  const response = await fetch(API + "/staff/" + id);
+  const s = await response.json();
+  document.getElementById("staff-id").value = s.id;
+  document.getElementById("staff-name").value = s.name;
+  document.getElementById("staff-phone").value = s.phone;
+  document.getElementById("staff-role").value = s.role;
+  editingStatus = s.status;
+  showMessage("Change the details and press Save Staff", false);
+}
 
-  const response = await fetch(id ? API + "/staff/" + id : API + "/staff", {
-    method: id ? "PUT" : "POST",
+async function toggleStatus(id) {
+  const response = await fetch(API + "/staff/" + id);
+  const s = await response.json();
+  s.status = s.status === "Active" ? "Inactive" : "Active";
+  await fetch(API + "/staff/" + id, {
+    method: "PUT",
     headers: JSON_HEADERS,
-    body: JSON.stringify(data),
+    body: JSON.stringify(s),
   });
+  loadStaff();
+}
+
+async function deleteStaff(id) {
+  if (!confirm("Are you sure you want to delete?")) return;
+  const response = await fetch(API + "/staff/" + id, { method: "DELETE" });
   const result = await response.json();
+  showMessage(result.message || result.error, !response.ok);
+  loadStaff();
+}
 
-  if (response.ok) {
-    showMessage(result.message, false);
-    event.target.reset();
-    document.getElementById("staff-id").value = "";
-    editingStatus = "Active";
-    loadStaff();
-  } else {
-    showMessage(result.error, true);
-  }
-});
-
-loadStaff();
 

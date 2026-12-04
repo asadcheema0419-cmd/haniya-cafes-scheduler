@@ -64,7 +64,6 @@ def validate_shift(data, exclude_id=None):
     conn.close()
     if staff is None:
         return "This staff member does not exist"
-
         if end <= start:
         return "End time must be after start time"
     if staff["status"] != "Active":

@@ -3,8 +3,6 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from database import get_connection, init_db
 
-# Cafe API: the /staff endpoint returns all staff members from the database
-
 app = Flask(__name__)
 CORS(app)
 app.config["DATABASE"] = None  
@@ -14,103 +12,29 @@ def db():
     return get_connection(app.config["DATABASE"])
 
 
+# ---------------------------------------------------------------
+# STAFF
+# ---------------------------------------------------------------
+
 @app.route("/staff", methods=["GET"])
 def get_staff():
+    search = request.args.get("search", "")
+    status = request.args.get("status", "")
+    sort = request.args.get("sort", "name")
+    if sort not in ("name", "role", "id"):
+        sort = "name"
+    query = "SELECT * FROM staff WHERE name LIKE ?"
+    params = ["%" + search + "%"]
+    if status:
+        query += " AND status = ?"
+        params.append(status)
+    query += " ORDER BY " + sort
     conn = db()
-    rows = conn.execute("SELECT * FROM staff").fetchall()
-    conn.close()
-    return jsonify([dict(r) for r in rows])
-@app.route("/shifts/<int:shift_id>", methods=["PUT"])
-def update_shift(shift_id):
-    data = request.get_json() or {}
-    error = validate_shift(data, exclude_id=shift_id)
-    if error:
-        return jsonify({"error": error}), 400
-    conn = db()
-    cur = conn.execute(
-        "UPDATE shifts SET staff_id=?, shift_date=?, start_time=?, end_time=? WHERE id=?",
-        (int(data["staff_id"]), data["shift_date"], data["start_time"], data["end_time"], shift_id),
-    )
-    conn.commit()
-    changed = cur.rowcount
-    conn.close()
-    if changed == 0:
-        return jsonify({"error": "Shift not found"}), 404
-    return jsonify({"message": "Shift updated"})
-
-
-@app.route("/shifts/<int:shift_id>", methods=["DELETE"])
-def delete_shift(shift_id):
-    conn = db()
-    cur = conn.execute("DELETE FROM shifts WHERE id = ?", (shift_id,))
-    conn.commit()
-    changed = cur.rowcount
-    conn.close()
-    if changed == 0:
-        return jsonify({"error": "Shift not found"}), 404
-    return jsonify({"message": "Shift deleted"})
-
-    #Shift Get and Post
-def validate_shift(data, exclude_id=None):
-    try:
-        staff_id = int(data.get("staff_id"))
-        datetime.strptime(data.get("shift_date"), "%Y-%m-%d")
-        start = datetime.strptime(data.get("start_time"), "%H:%M")
-        end = datetime.strptime(data.get("end_time"), "%H:%M")
-    except (TypeError, ValueError):
-        return "Staff, date (YYYY-MM-DD) and time (HH:MM) must be valid"
-    conn = db()
-    staff = conn.execute("SELECT * FROM staff WHERE id = ?", (staff_id,)).fetchone()
-    conn.close()
-    if staff is None:
-        return "This staff member does not exist"
-        if end <= start:
-        return "End time must be after start time"
-    if staff["status"] != "Active":
-        return "Inactive staff cannot be given a shift"
-    conn = db()
-    clash = conn.execute(
-        """SELECT id FROM shifts
-           WHERE staff_id = ? AND shift_date = ? AND id != ?
-           AND start_time < ? AND end_time > ?""",
-        (staff_id, data["shift_date"], exclude_id or 0, data["end_time"], data["start_time"]),
-    ).fetchone()
-    conn.close()
-    if clash:
-        return "This staff member already has a shift at this time"
-
-    
-    return None
-
-
-@app.route("/shifts", methods=["GET"])
-def get_shifts():
-    conn = db()
-    rows = conn.execute(
-        """SELECT shifts.*, staff.name AS staff_name
-           FROM shifts JOIN staff ON shifts.staff_id = staff.id"""
-    ).fetchall()
+    rows = conn.execute(query, params).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
 
-@app.route("/shifts", methods=["POST"])
-def add_shift():
-    data = request.get_json() or {}
-    error = validate_shift(data)
-    if error:
-        return jsonify({"error": error}), 400
-    conn = db()
-    cur = conn.execute(
-        "INSERT INTO shifts (staff_id, shift_date, start_time, end_time) VALUES (?, ?, ?, ?)",
-        (int(data["staff_id"]), data["shift_date"], data["start_time"], data["end_time"]),
-    )
-    conn.commit()
-    new_id = cur.lastrowid
-    conn.close()
-    return jsonify({"id": new_id, "message": "Shift scheduled"}), 201
-
- # Staff CURD
 def validate_staff(data):
     name = (data.get("name") or "").strip()
     phone = (data.get("phone") or "").strip()
@@ -189,6 +113,106 @@ def delete_staff(staff_id):
     if changed == 0:
         return jsonify({"error": "Staff member not found"}), 404
     return jsonify({"message": "Staff member deleted"})
+
+
+# ---------------------------------------------------------------
+# SHIFTS
+# ---------------------------------------------------------------
+
+def validate_shift(data, exclude_id=None):
+    try:
+        staff_id = int(data.get("staff_id"))
+        datetime.strptime(data.get("shift_date"), "%Y-%m-%d")
+        start = datetime.strptime(data.get("start_time"), "%H:%M")
+        end = datetime.strptime(data.get("end_time"), "%H:%M")
+    except (TypeError, ValueError):
+        return "Staff, date (YYYY-MM-DD) and time (HH:MM) must be valid"
+    conn = db()
+    staff = conn.execute("SELECT * FROM staff WHERE id = ?", (staff_id,)).fetchone()
+    conn.close()
+    if staff is None:
+        return "This staff member does not exist"
+    if end <= start:
+        return "End time must be after start time"
+    if staff["status"] != "Active":
+        return "Inactive staff cannot be given a shift"
+    conn = db()
+    clash = conn.execute(
+        """SELECT id FROM shifts
+           WHERE staff_id = ? AND shift_date = ? AND id != ?
+           AND start_time < ? AND end_time > ?""",
+        (staff_id, data["shift_date"], exclude_id or 0, data["end_time"], data["start_time"]),
+    ).fetchone()
+    conn.close()
+    if clash:
+        return "This staff member already has a shift at this time"
+    return None
+
+
+@app.route("/shifts", methods=["GET"])
+def get_shifts():
+    date = request.args.get("date", "")
+    sort = request.args.get("sort", "date")
+    order = "shifts.start_time" if sort == "time" else "shifts.shift_date, shifts.start_time"
+    query = """SELECT shifts.*, staff.name AS staff_name
+               FROM shifts JOIN staff ON shifts.staff_id = staff.id"""
+    params = []
+    if date:
+        query += " WHERE shifts.shift_date = ?"
+        params.append(date)
+    query += " ORDER BY " + order
+    conn = db()
+    rows = conn.execute(query, params).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.route("/shifts", methods=["POST"])
+def add_shift():
+    data = request.get_json() or {}
+    error = validate_shift(data)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = db()
+    cur = conn.execute(
+        "INSERT INTO shifts (staff_id, shift_date, start_time, end_time) VALUES (?, ?, ?, ?)",
+        (int(data["staff_id"]), data["shift_date"], data["start_time"], data["end_time"]),
+    )
+    conn.commit()
+    new_id = cur.lastrowid
+    conn.close()
+    return jsonify({"id": new_id, "message": "Shift scheduled"}), 201
+
+
+@app.route("/shifts/<int:shift_id>", methods=["PUT"])
+def update_shift(shift_id):
+    data = request.get_json() or {}
+    error = validate_shift(data, exclude_id=shift_id)
+    if error:
+        return jsonify({"error": error}), 400
+    conn = db()
+    cur = conn.execute(
+        "UPDATE shifts SET staff_id=?, shift_date=?, start_time=?, end_time=? WHERE id=?",
+        (int(data["staff_id"]), data["shift_date"], data["start_time"], data["end_time"], shift_id),
+    )
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        return jsonify({"error": "Shift not found"}), 404
+    return jsonify({"message": "Shift updated"})
+
+
+@app.route("/shifts/<int:shift_id>", methods=["DELETE"])
+def delete_shift(shift_id):
+    conn = db()
+    cur = conn.execute("DELETE FROM shifts WHERE id = ?", (shift_id,))
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        return jsonify({"error": "Shift not found"}), 404
+    return jsonify({"message": "Shift deleted"})
 
 
 if __name__ == "__main__":

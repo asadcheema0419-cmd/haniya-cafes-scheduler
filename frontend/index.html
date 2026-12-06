@@ -2,52 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Haniya Cafes - Staff and Shifts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Haniya Cafes - Staff and Shift Scheduler</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <h1>Haniya Cafes: Staff and Shift Scheduler</h1>
-  <p id="message"></p>
+<body data-page="home">
+  <header id="navbar"></header>
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Staff and Shift Scheduler</h1>
+        <p class="subtitle">Welcome back. Here is a quick look at your cafe today.</p>
+      </div>
+    </div>
 
-  <h2>Staff</h2>
-  <form id="staff-form">
-    <input type="hidden" id="staff-id">
-    <input type="text" id="staff-name" placeholder="Name">
-    <input type="text" id="staff-phone" placeholder="Phone (11 digits)">
-    <select id="staff-role">
-      <option>Barista</option>
-      <option>Cashier</option>
-      <option>Cook</option>
-      <option>Manager</option>
-    </select>
-    <button type="submit">Save Staff</button>
-  </form>
+    <p id="message" class="alert" hidden></p>
 
-  <table id="staff-table">
-    <thead>
-      <tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+    <section class="stats">
+      <div class="card stat"><div class="number" id="stat-staff">-</div><div class="label">Total staff</div></div>
+      <div class="card stat"><div class="number" id="stat-active">-</div><div class="label">Active staff</div></div>
+      <div class="card stat"><div class="number" id="stat-shifts">-</div><div class="label">Total shifts</div></div>
+      <div class="card stat"><div class="number" id="stat-today">-</div><div class="label">Shifts today</div></div>
+    </section>
 
-  <h2>Shifts</h2>
-  <form id="shift-form">
-    <input type="hidden" id="shift-id">
-    <select id="shift-staff"></select>
-    <input type="date" id="shift-date">
-    <input type="time" id="shift-start">
-    <input type="time" id="shift-end">
-    <button type="submit">Save Shift</button>
-  </form>
+    <section class="quick-links">
+      <div class="card">
+        <h2>Staff</h2>
+        <p>Add new team members, edit their details, or mark them inactive.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="staff.html">View Staff</a>
+          <a class="btn btn-secondary" href="staff-add.html">+ Add Staff</a>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Shifts</h2>
+        <p>Schedule shifts, avoid overlaps, and keep the rota organised.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="shifts.html">View Shifts</a>
+          <a class="btn btn-secondary" href="shift-add.html">+ Add Shift</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Haniya Cafes Staff and Shift Scheduler</footer>
 
-  <table id="shift-table">
-    <thead>
-      <tr><th>ID</th><th>Staff</th><th>Date</th><th>Start</th><th>End</th><th>Actions</th></tr>
-    </thead>
-    <tbody></tbody>
-  </table>
-
-  <script src="script.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/home.js"></script>
 </body>
 </html>
-

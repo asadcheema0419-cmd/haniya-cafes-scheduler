@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff - Haniya Cafes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="staff">
+  <header id="navbar"></header>
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Staff</h1>
+        <p class="subtitle">View, search and manage your team.</p>
+      </div>
+      <a class="btn btn-primary" href="staff-add.html">+ Add Staff</a>
+    </div>
+
+    <p id="message" class="alert" hidden></p>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="text" id="search" placeholder="Search by name...">
+        <select id="filter-status">
+          <option value="">All status</option>
+          <option>Active</option>
+          <option>Inactive</option>
+        </select>
+        <select id="sort-staff">
+          <option value="name">Sort: Name</option>
+          <option value="role">Sort: Role</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="staff-table">
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>

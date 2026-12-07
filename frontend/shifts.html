@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shifts - Haniya Cafes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="shifts">
+  <header id="navbar"></header>
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Shifts</h1>
+        <p class="subtitle">See who is working and when.</p>
+      </div>
+      <a class="btn btn-primary" href="shift-add.html">+ Add Shift</a>
+    </div>
+
+    <p id="message" class="alert" hidden></p>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="date" id="filter-date" title="Filter by date">
+        <select id="sort-shifts">
+          <option value="date">Sort: Date</option>
+          <option value="time">Sort: Start time</option>
+        </select>
+        <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table id="shift-table">
+          <thead>
+            <tr><th>ID</th><th>Staff</th><th>Date</th><th>Start</th><th>End</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/shifts.js"></script>
+</body>
+</html>

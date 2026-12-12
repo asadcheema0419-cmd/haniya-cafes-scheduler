@@ -16,6 +16,7 @@ def db():
 # STAFF
 # ---------------------------------------------------------------
 
+#GET method staff
 @app.route("/staff", methods=["GET"])
 def get_staff():
     search = request.args.get("search", "")
@@ -34,7 +35,7 @@ def get_staff():
     conn.close()
     return jsonify([dict(r) for r in rows])
 
-
+#Validation Method staff 
 def validate_staff(data):
     name = (data.get("name") or "").strip()
     phone = (data.get("phone") or "").strip()
@@ -47,7 +48,7 @@ def validate_staff(data):
         return "Role cannot be empty"
     return None
 
-
+#Create method staff 
 @app.route("/staff", methods=["POST"])
 def add_staff():
     data = request.get_json() or {}
@@ -64,7 +65,7 @@ def add_staff():
     conn.close()
     return jsonify({"id": new_id, "message": "Staff member added"}), 201
 
-
+#Edit method staff 
 @app.route("/staff/<int:staff_id>", methods=["GET"])
 def get_one_staff(staff_id):
     conn = db()
@@ -74,7 +75,7 @@ def get_one_staff(staff_id):
         return jsonify({"error": "Staff member not found"}), 404
     return jsonify(dict(row))
 
-
+#Update method staff
 @app.route("/staff/<int:staff_id>", methods=["PUT"])
 def update_staff(staff_id):
     data = request.get_json() or {}
@@ -96,7 +97,7 @@ def update_staff(staff_id):
         return jsonify({"error": "Staff member not found"}), 404
     return jsonify({"message": "Staff member updated"})
 
-
+#delete method staff
 @app.route("/staff/<int:staff_id>", methods=["DELETE"])
 def delete_staff(staff_id):
     conn = db()
@@ -119,6 +120,7 @@ def delete_staff(staff_id):
 # SHIFTS
 # ---------------------------------------------------------------
 
+#Validation method shift
 def validate_shift(data, exclude_id=None):
     try:
         staff_id = int(data.get("staff_id"))
@@ -148,7 +150,7 @@ def validate_shift(data, exclude_id=None):
         return "This staff member already has a shift at this time"
     return None
 
-
+#Get method shift
 @app.route("/shifts", methods=["GET"])
 def get_shifts():
     date = request.args.get("date", "")
@@ -166,7 +168,7 @@ def get_shifts():
     conn.close()
     return jsonify([dict(r) for r in rows])
 
-
+#create method shift
 @app.route("/shifts", methods=["POST"])
 def add_shift():
     data = request.get_json() or {}
@@ -183,7 +185,7 @@ def add_shift():
     conn.close()
     return jsonify({"id": new_id, "message": "Shift scheduled"}), 201
 
-
+#Update method shift
 @app.route("/shifts/<int:shift_id>", methods=["PUT"])
 def update_shift(shift_id):
     data = request.get_json() or {}

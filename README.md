@@ -6,7 +6,7 @@ Module: B9IS123 (Programming for Information Systems)  | Lecturer: Paul Laird
 Assignment: Project Assessment
 
 ## About the Organisation
-Haniya Cafes is a small cafe where staff shifts are currently planned by hand. This system digitises staff records and shift scheduling.
+Haniya Cafes is a small cafe where staff shifts are currently planned by hand. This system make staff records and shift scheduling.
 
 ## Requirements
 - Staff: add, view, search, filter, sort, edit, mark inactive, delete (only if the person has no shifts)
@@ -16,4 +16,4 @@ Haniya Cafes is a small cafe where staff shifts are currently planned by hand. T
 - Proof of concept: CRUD for staff and shifts. A full system could also include attendance and payroll.
 
 ## Attributions
-- Flask, flask-cors, pytest, SQLite
+- Flask, flask-cors, pytest, SQLite, Python, pytest, HTML, CSS, and JavaScript 

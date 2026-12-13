@@ -5,7 +5,6 @@ function el(id) {
   return document.getElementById(id);
 }
 
-// Special characters ko safe banata hai (XSS se bachata hai)
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -20,7 +19,6 @@ function showMessage(text, isError) {
   box.hidden = false;
 }
 
-// Redirect ke baad agle page par message dikhane ke liye
 function setFlash(text) {
   sessionStorage.setItem("flash", text);
 }
@@ -37,7 +35,6 @@ function getParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
-// Backend se baat karne ka ek hi function
 async function api(path, options = {}) {
   try {
     const response = await fetch(API + path, options);

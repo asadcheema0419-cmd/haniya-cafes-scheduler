@@ -1,11 +1,10 @@
-// Yeh ek hi file add aur edit dono pages ke liye hai.
 const isEdit = document.body.dataset.page === "shift-edit";
 const shiftId = getParam("id");
 const form = el("shift-form");
 const submitBtn = form.querySelector("button[type=submit]");
 
 async function init() {
-  // Dropdown ma sirf Active staff
+
   const staff = await api("/staff?status=Active&sort=name");
   if (!staff.ok) {
     showMessage(staff.data.error, true);
@@ -31,7 +30,6 @@ async function init() {
     return;
   }
 
-  // Backend ma ek shift ka alag address nahi hai, is liye list ma se dhundte hain
   const all = await api("/shifts");
   if (!all.ok) {
     showMessage(all.data.error, true);
@@ -45,7 +43,6 @@ async function init() {
     return;
   }
 
-  // Agar is shift ka staff Inactive hai to dropdown ma alag se dikhao
   if (!staff.data.some(s => s.id === shift.staff_id)) {
     select.innerHTML += `<option value="${shift.staff_id}">${escapeHtml(shift.staff_name)} (inactive)</option>`;
   }

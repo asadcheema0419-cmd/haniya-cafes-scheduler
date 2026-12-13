@@ -1,4 +1,3 @@
-// Yeh ek hi file add aur edit dono pages ke liye hai.
 const isEdit = document.body.dataset.page === "staff-edit";
 const staffId = getParam("id");
 const form = el("staff-form");

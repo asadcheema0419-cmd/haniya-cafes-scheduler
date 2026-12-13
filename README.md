@@ -17,3 +17,5 @@ Haniya Cafes is a small cafe where staff shifts are currently planned by hand. T
 
 ## Attributions
 - Flask, flask-cors, pytest, SQLite, Python, pytest, HTML, CSS, and JavaScript 
+## Google Doc Link
+- https://docs.google.com/document/d/1pfeS_blIjg65XwmH_1G0x5i9549tpgNE_yNQD_5bjU8/edit?usp=sharing

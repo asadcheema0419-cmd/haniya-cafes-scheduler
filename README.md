@@ -21,4 +21,4 @@ Haniya Cafes is a small cafe where staff shifts are currently planned by hand. T
 - https://docs.google.com/document/d/1pfeS_blIjg65XwmH_1G0x5i9549tpgNE_yNQD_5bjU8/edit?usp=sharing
 
 ## AI Declaration
--For the project Haniya Cafes Staff and shift scheduling, I use AI tool to assist with the Frontend development.I also used AI for text formatting, and for translation and refing some of the text into English. But the Idea, project concept, and content were my own. 
+For the project Haniya Cafes Staff and shift scheduling, I use AI tool to assist with the Frontend development.I also used AI for text formatting, and for translation and refing some of the text into English. But the Idea, project concept, and content were my own. 

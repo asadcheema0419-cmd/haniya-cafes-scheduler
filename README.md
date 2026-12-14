@@ -1,7 +1,7 @@
 # Haniya Cafes Staff and Shift Scheduler
 
 ## Cover Sheet
-Name: Muhammad Asad Ullah  | Student No: 20111445  
+Name: Muhammad Asad Ullah Khalid | Student No: 20111445  
 Module: B9IS123 (Programming for Information Systems)  | Lecturer: Paul Laird
 Assignment: Project Assessment
 

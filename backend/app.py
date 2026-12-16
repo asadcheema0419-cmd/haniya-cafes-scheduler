@@ -35,7 +35,7 @@ def get_staff():
     conn.close()
     return jsonify([dict(r) for r in rows])
 
-#Validation Method staff 
+#Validation Method staff Guidance Brother 
 def validate_staff(data):
     name = (data.get("name") or "").strip()
     phone = (data.get("phone") or "").strip()
@@ -150,7 +150,7 @@ def validate_shift(data, exclude_id=None):
         return "This staff member already has a shift at this time"
     return None
 
-#Get method shift
+#Get method shift Guidance brother 
 @app.route("/shifts", methods=["GET"])
 def get_shifts():
     date = request.args.get("date", "")
@@ -185,7 +185,7 @@ def add_shift():
     conn.close()
     return jsonify({"id": new_id, "message": "Shift scheduled"}), 201
 
-#Update method shift
+#Update method shift guidance brother 
 @app.route("/shifts/<int:shift_id>", methods=["PUT"])
 def update_shift(shift_id):
     data = request.get_json() or {}
@@ -204,7 +204,7 @@ def update_shift(shift_id):
         return jsonify({"error": "Shift not found"}), 404
     return jsonify({"message": "Shift updated"})
 
-
+#Delete method shift
 @app.route("/shifts/<int:shift_id>", methods=["DELETE"])
 def delete_shift(shift_id):
     conn = db()
